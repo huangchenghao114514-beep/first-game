@@ -1,0 +1,295 @@
+# first-game
+My first game, although not exquisitely shaped, is indeed a game that can be operated!(python streamlit)
+
+import streamlit as st
+import random as r
+
+LANG_DICT = {
+    "zh": {
+        "h":"你使用了生命药水，HP+50",
+        "b":"背包",
+        "lp":"生命药水",
+        "page_title": "杀穿地牢",
+        "title": "🗡️杀穿地牢！",
+        "license": "--•英雄执照•--",
+        "role": "职业",
+        "hp": "生命值",
+        "score": "得分",
+        "base_atk": "基础攻击力",
+        "ai_warning": "不是ai！！！！！！！",
+        "reset": "重置游戏",
+        "choose_role": "请选择你的职业：",
+        "game_over": "你在冒险中倒下了！最终得分",
+        "restart": "重新开始",
+        "explore": "深入地牢……",
+        "elite_near": "警告：一股强大的气息逼近... 精英怪出现了！",
+        "enemy_attack": "敌袭！！",
+        "enemy_hp": "敌人生命值",
+        "expected_dmg": "预期伤害",
+        "status": "当前状态",
+        "counter_dmg": "预期反击伤害",
+        "blood_awake": "✨ 职业血脉觉醒！伤害 +",
+        "attack_btn": "杀",
+        "dodge_btn": "闪",
+        "win_msg": "你获得了{}分！",
+        "hit_msg": "你造成了 {} 点伤害，但遭受反击失去了 {} 点生命值",
+        "flee_msg": "你选择了撤退，但消耗了 10 点体力。",
+        # 怪物名
+        "鬼煞": "鬼煞", "蛇妖": "蛇妖", "魔怪": "魔怪", "哥布林": "哥布林",
+        "大只恶鬼": "大只恶鬼", "九面蛇妖": "九面蛇妖", "九五魔尊": "九五魔尊", "哥布林首领": "哥布林首领",
+        "【精英】": "【精英】",
+        # 职业名
+        "猎鬼人": "猎鬼人", "捉妖师": "捉妖师", "魔物猎人": "魔物猎人", "哥布林杀手": "哥布林杀手", "精英勇士": "精英勇士"
+    },
+    "en": {
+        "h":"You used a life potion, HP +50",
+        "b":"Backpack",
+        "lp":"Life Potion",
+        "page_title": "Dungeon Slasher",
+        "title": "🗡️Dungeon Slasher!",
+        "license": "--• Hero License •--",
+        "role": "Class",
+        "hp": "HP",
+        "score": "Score",
+        "base_atk": "Base ATK",
+        "ai_warning": "NOT AI!!!!!!!",
+        "reset": "Reset Game",
+        "choose_role": "Choose your class:",
+        "game_over": "You fell in the dungeon! Final Score",
+        "restart": "Restart",
+        "explore": "Venture Deeper...",
+        "elite_near": "Warning: A powerful presence approaches... Elite monster appeared!",
+        "enemy_attack": "AMBUSH!! ",
+        "enemy_hp": "Enemy HP",
+        "expected_dmg": "Expected DMG",
+        "status": "Status",
+        "counter_dmg": "Counter DMG",
+        "blood_awake": "✨ Bloodline Awakened! Damage +",
+        "attack_btn": "KILL",
+        "dodge_btn": "EVADE",
+        "win_msg": "You gained {} points!",
+        "hit_msg": "You dealt {} dmg, but lost {} HP from counterattack",
+        "flee_msg": "You retreated but lost 10 HP.",
+        # Monsters
+        "鬼煞": "Ghost Wraith", "蛇妖": "Snake Demon", "魔怪": "Magic Freak", "哥布林": "Goblin",
+        "大只恶鬼": "Giant Ogre", "九面蛇妖": "9-Head Hydra", "九五魔尊": "Demon Lord 95", "哥布林首领": "Goblin Leader",
+        "【精英】": "[ELITE]",
+        # Roles
+        "猎鬼人": "Ghost Hunter", "捉妖师": "Exorcist", "魔物猎人": "Demon Hunter", "哥布林杀手": "Goblin Slayer", "精英勇士": "Elite Warrior"
+    }
+}
+
+
+st.set_page_config(page_title="杀穿地牢", page_icon="⚔️")
+
+# 自定义
+st.markdown("""
+    <style>
+    h1 {
+        color: #ff4b4b;
+        text-align: center;
+    }
+
+    /* 按钮样式 */
+    div.stButton > button {
+        background-color: #ff4b4b;
+        color: black;
+        border-radius: 10px;
+        border: 2px solid #ff4b4b;
+        width: 100%;
+    }
+
+    div.stButton > button:hover {
+        background-color: #941616;
+        color: black;
+        border: 2px solid #941616;
+    }
+    </style>
+""", unsafe_allow_html=True)
+
+
+
+
+
+# 初始化游戏
+if "lang" not in st.session_state:
+    st.session_state.lang="zh"
+if "bonus" not in st.session_state:
+    st.session_state.bonus=50
+if "base_damage" not in st.session_state:
+    st.session_state.base_damage=80
+if "role" not in st.session_state:
+    st.session_state.role = None
+if "hp" not in st.session_state:
+    st.session_state.hp = 250
+if "score" not in st.session_state:
+    st.session_state.score = 0
+if "current_enemy" not in st.session_state:
+    st.session_state.current_enemy = None
+if "game_msg" not in st.session_state:
+    st.session_state.game_msg = ""
+if "total_dmg" not in st.session_state:
+    st.session_state.total_dmg = st.session_state.base_damage + st.session_state.bonus
+if "elite_enemies" not in st.session_state:
+    st.session_state.elite_enemies = None
+if "battle_count" not in st.session_state:
+    st.session_state.battle_count=0
+if "potion" not in st.session_state:
+    st.session_state.potion = 0
+
+if st.sidebar.button("swich languege / 切换语言"):
+    st.session_state.lang = "en" if st.session_state.lang == "zh" else "zh"
+    st.rerun()
+t = LANG_DICT[st.session_state.lang]
+
+# 怪物数据定义
+enemies = ("鬼煞","蛇妖","魔怪","哥布林")
+elite_enemies = ("大只恶鬼","九面蛇妖","九五魔尊","哥布林首领")
+g_types = ("鬼煞", "大只恶鬼")
+y_types = ("蛇妖", "九面蛇妖")
+m_types = ("魔怪", "九五魔尊")
+gbl_types = ("哥布林", "哥布林首领")
+
+
+st.title(f"{t['title']}")
+# 侧边栏
+
+st.sidebar.header(f"{t['b']}")
+potion_count = st.session_state.get("potion",0)
+if potion_count > 0 :
+   if st.sidebar.button(f"{t['lp']}"):
+       st.session_state.potion -= 1
+       st.session_state.hp += 50
+       st.session_state.game_msg = f"{t['h']}"
+
+st.sidebar.header(f"{t['license']}")
+if st.session_state.role:
+    st.sidebar.write(f"{t['role']}: **{t.get(st.session_state.role, st.session_state.role)}**")
+    st.sidebar.write(f"{t['hp']}: **{st.session_state.hp}**")
+    st.sidebar.write(f"{t['score']}: **{st.session_state.score}**")
+    st.sidebar.write(f"{t['base_atk']}:**{st.session_state.base_damage}**")
+    st.sidebar.warning(f"{t['ai_warning']}")
+    default_states = {
+        "role": None,
+        "hp": 250,
+        "score": 0,
+        "potion": 0,
+        "current_enemy": None,
+        "game_msg": "",
+        "battle_count": 0,
+        "lang": "zh"
+    }
+
+    for key, value in default_states.items():
+        if key not in st.session_state:
+            st.session_state[key] = value
+
+    if st.sidebar.button(f"{t['reset']}"):
+        for key, value in default_states.items():
+            st.session_state[key] = value
+        st.rerun()
+
+
+# 游戏逻辑
+if not st.session_state.role:
+    st.subheader(f"{t['choose_role']}")
+    cols = st.columns(5)
+    roles = [f"{t['猎鬼人']}", f"{t['捉妖师']}", f"{t['魔物猎人']}", f"{t['哥布林杀手']}", f"{t['精英勇士']}"]
+    for i, role in enumerate(roles):
+        with cols[i]:
+            if st.button(role):
+                st.session_state.role = role
+                st.rerun()
+
+
+else:
+    if st.session_state.hp <= 0:
+        st.error(f"{t['game_over']} {st.session_state.score}")
+        if st.button(f"{t['restart']}"):
+            for key in list(st.session_state.keys()):
+                del st.session_state[key]
+            st.rerun()
+    else:
+        #探索机制
+        if not st.session_state.current_enemy:
+            if st.button(f"{t['explore']}"):
+                st.session_state.battle_count+=1
+                if st.session_state.battle_count % 10 == 0:
+                    ee_name = r.choice(elite_enemies) 
+                    st.session_state.current_enemy = {
+                        "name": ee_name,
+                        "hp": r.randint(200, 250), 
+                        "damage": r.randint(35, 50), 
+                        "is_elite": True
+                    }
+                    st.warning(f"{t['elite_near']}")
+                else:
+                    m_name = r.choice(enemies)
+                    st.session_state.current_enemy = {
+                        "name": m_name,
+                        "hp": r.randint(50, 150),
+                        "damage": r.randint(10, 15)
+                    }
+                    st.session_state.game_msg = ""
+                    st.rerun()
+        else:
+            enemy = st.session_state.current_enemy
+            monster_trans = t.get(enemy['name'], enemy['name'])
+            if enemy.get("is_elite"):
+                display_name = f"{t['【精英】']} {monster_trans}"
+            else:
+                display_name = monster_trans
+            e_enemies = st.session_state.elite_enemies
+            st.subheader(f"{t['enemy_attack']} {t.get(enemy['name'], enemy['name'])}")
+            st.warning(f"{t['enemy_hp']}: {enemy['hp']} | {t['expected_dmg']}: {enemy['damage']}")
+            st.progress(max(0, min(enemy['hp'] / 250, 1.0)))
+            monster_name = t.get(enemy['name'], enemy['name'])
+            st.warning(f"**{monster_name}** {t['status']}：\n\n{t['hp']}: **{enemy['hp']}** \n{t['counter_dmg']}: {enemy['damage']}")
+
+            # 伤害加成
+            base_damage = 80
+            bonus = 0
+            if st.session_state.role == "猎鬼人" and enemy['name'] in g_types:
+                bonus = 80
+            elif st.session_state.role == "哥布林杀手" and enemy['name'] in gbl_types:
+                bonus = 80
+            elif st.session_state.role == "捉妖师" and enemy['name'] in y_types:
+                bonus = 80
+            elif st.session_state.role == "魔物猎人" and enemy['name'] in m_types:
+                bonus = 80
+            elif st.session_state.role in ["精英勇士", "Elite Warrior"] and enemy.get("is_elite"):
+                bonus = r.randint(100, 250)
+
+            if bonus > 0:
+                st.info(f"{t['blood_awake']}{bonus}")
+
+            col_a, col_b = st.columns(2)
+            with col_a:
+                if st.button(f"{t['attack_btn']}"):
+                    st.session_state.total_dmg = base_damage + bonus 
+                    enemy['hp'] -= st.session_state.total_dmg
+                    if enemy['hp'] <= 0:
+                        is_elite = enemy.get("is_elite", False)
+                        add_score = 20 if is_elite else 5
+                        is_elite = enemy.get("is_elite", False)
+                        st.session_state.potion += 1 if is_elite else 0
+                        st.session_state.score += add_score
+                        st.session_state.game_msg = t["win_msg"].format(add_score)
+                        st.session_state.current_enemy = None
+                        if st.session_state.score >= 100:
+                            st.balloons()
+                        st.rerun()
+                    else:
+                        st.session_state.hp -= enemy['damage']
+                        st.session_state.game_msg = t["hit_msg"].format(st.session_state.total_dmg,enemy['damage'])
+                        st.rerun()
+            with col_b:
+                if st.button(f"{t['dodge_btn']}"):
+                    st.session_state.hp -= 10
+                    st.session_state.current_enemy = None
+                    st.session_state.game_msg = f"{t['flee_msg']} "
+                    st.rerun()
+
+        if st.session_state.game_msg:
+            st.divider()
+            st.write(st.session_state.game_msg)
