@@ -72,7 +72,7 @@ LANG_DICT = {
         "flee_msg": "You retreated but lost 10 HP.",
         # Monsters
         "鬼煞": "Ghost Wraith", "蛇妖": "Snake Demon", "魔怪": "Magic Freak", "哥布林": "Goblin",
-        "大只恶鬼": "Giant Ogre", "九面蛇妖": "9-Head Hydra", "九五魔尊": "Demon Lord 95", "哥布林首领": "Goblin Leader",
+        "大只恶鬼": "Giant Ogre", "九面蛇妖": "9-Head Hydra", "九五魔尊": "Supreme Demon Lord", "哥布林首领": "Goblin Leader",
         "【精英】": "[ELITE]",
         # Roles
         "猎鬼人": "Ghost Hunter", "捉妖师": "Exorcist", "魔物猎人": "Demon Hunter", "哥布林杀手": "Goblin Slayer", "精英勇士": "Elite Warrior"
