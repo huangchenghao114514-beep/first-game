@@ -1,5 +1,5 @@
 # first-game
-My first game, although not exquisitely shaped, is indeed a game that can be operated!(python streamlit)
+# My first game, although not exquisitely shaped, is indeed a game that can be operated!(python streamlit)
 
 import streamlit as st
 import random as r
